@@ -27,7 +27,9 @@
 #     './autopull.sh' invocation, pointing to a gnulib checkout, it should
 #     still be set now, during the './autogen.sh' invocation.
 #
-# Usage: ./autogen.sh [--skip-gnulib]
+# Usage: ./autogen.sh [--skip-gnulib] [--runtime-only]
+#   --runtime-only     Generate gettext-runtime only (no tree-sitter tools).
+#                      Requires an already available pinned gnulib checkout.
 #
 # Options:
 #   --skip-gnulib       Avoid fetching files from Gnulib.
@@ -42,10 +44,12 @@
 
 skip_gnulib=false
 skip_gnulib_option=
+runtime_only=false
 
 while :; do
   case "$1" in
     --skip-gnulib) skip_gnulib=true; skip_gnulib_option='--skip-gnulib'; shift;;
+    --runtime-only) runtime_only=true; shift;;
     *) break ;;
   esac
 done
@@ -181,6 +185,7 @@ if ! $skip_gnulib; then
   '
   $GNULIB_TOOL --dir=gettext-runtime/libasprintf --source-base=gnulib-lib --m4-base=gnulib-m4 --lgpl=2 --libtool --local-dir=gnulib-local --local-symlink \
     --import $GNULIB_MODULES_LIBASPRINTF || exit $?
+  if ! $runtime_only; then
   # In gettext-tools:
   GNULIB_MODULES_TOOLS_FOR_SRC='
     alloca-opt
@@ -628,10 +633,12 @@ if ! $skip_gnulib; then
     $GNULIB_MODULES_TOOLS_TESTS || exit $?
   # Overwrite older versions of .m4 files with the up-to-date version.
   cp gettext-runtime/m4/gettext.m4 gettext-tools/gnulib-m4/gettext.m4
-  # Import build tools.  We use --copy-file to avoid directory creation.
+  # Import tools-only files.
   $GNULIB_TOOL --copy-file tests/init.sh gettext-tools || exit $?
-  $GNULIB_TOOL --copy-file build-aux/x-to-1.in gettext-runtime/man/x-to-1.in || exit $?
   $GNULIB_TOOL --copy-file build-aux/x-to-1.in gettext-tools/man/x-to-1.in || exit $?
+  fi
+  # Common runtime build tools.
+  $GNULIB_TOOL --copy-file build-aux/x-to-1.in gettext-runtime/man/x-to-1.in || exit $?
   $GNULIB_TOOL --copy-file build-aux/git-version-gen || exit $?
   $GNULIB_TOOL --copy-file build-aux/gitlog-to-changelog || exit $?
   $GNULIB_TOOL --copy-file build-aux/update-copyright || exit $?
@@ -702,6 +709,11 @@ aclocal -I m4 -I ../m4 -I gnulib-m4 \
   && rm -rf autom4te.cache \
   || exit $?
 cd "$dir0"
+
+if $runtime_only; then
+  echo "$0: runtime configure generated. Skipping translation tools."
+  exit 0
+fi
 
 echo "$0: generating files in libtextstyle..."
 cd libtextstyle
