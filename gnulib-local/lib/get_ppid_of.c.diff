@@ -1,0 +1,30 @@
+--- get_ppid_of.c
++++ get_ppid_of.c
+@@ -32,7 +32,17 @@
+ # include <sys/sysctl.h> /* sysctl, struct kinfo_proc */
+ #endif
+ 
+-#if defined __APPLE__ && defined __MACH__                   /* Mac OS X */
++#if defined __APPLE__ && defined __MACH__
++# include <TargetConditionals.h>
++/* TARGET_OS_OSX is absent from some older macOS SDKs.  */
++# if (defined TARGET_OS_OSX && TARGET_OS_OSX) \
++     || (!defined TARGET_OS_OSX \
++         && !(defined TARGET_OS_IPHONE && TARGET_OS_IPHONE))
++#  define USE_MACOS_LIBPROC 1
++# endif
++#endif
++
++#ifdef USE_MACOS_LIBPROC
+ /* Get MAC_OS_X_VERSION_MIN_REQUIRED, MAC_OS_X_VERSION_MAX_ALLOWED.
+    The version at runtime satisfies
+    MAC_OS_X_VERSION_MIN_REQUIRED <= version <= MAC_OS_X_VERSION_MAX_ALLOWED.  */
+@@ -215,7 +225,7 @@
+ 
+ #endif
+ 
+-#if defined __APPLE__ && defined __MACH__                   /* Mac OS X */
++#ifdef USE_MACOS_LIBPROC
+ # if MAC_OS_X_VERSION_MAX_ALLOWED >= 1050
+ 
+   /* Mac OS X >= 10.7 has PROC_PIDT_SHORTBSDINFO.  */
