@@ -16,3 +16,12 @@ installed by the intl-only make target.
 
 Use an isolated checkout: autogen.sh imports and may modify gnulib files.
 The gnulib gitlink is unchanged; its transport is HTTPS.
+
+
+On Darwin, configure checks the compiler's actual arm64e target and
+authenticated indirect-call support. For an arm64e runtime use a compiler
+supporting that ABI with `CFLAGS="-arch arm64e"` (and the matching SDK and
+deployment target). The canonical GNU host can remain aarch64-apple-darwin.
+The libasprintf C++ wrapper uses the same ABI as its C implementation;
+an explicit conflicting C++ selection is rejected. Normal arm64, x86_64
+and non-Darwin builds retain their existing behavior.

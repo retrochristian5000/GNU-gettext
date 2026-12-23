@@ -1,0 +1,19 @@
+name: gettext Darwin ABI
+on: [push, pull_request]
+jobs:
+  configure-abi:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Autoconf on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y autoconf
+      - name: Install Autoconf on macOS
+        if: runner.os == 'macOS'
+        run: brew list autoconf >/dev/null 2>&1 || brew install autoconf
+      - name: Verify generated Darwin C and C++ ABI configure checks
+        run: python3 build-aux/test-darwin-abi.py --configure

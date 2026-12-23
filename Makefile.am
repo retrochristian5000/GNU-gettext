@@ -57,8 +57,8 @@ EXTRA_DIST = \
   autogen.sh \
   check-copyright-headers \
   build-aux/ac-help.sed build-aux/git-version-gen build-aux/jar-cf \
-  build-aux/texi2html \
-  m4/fixautomake.m4 m4/woe32-dll.m4 \
+  build-aux/texi2html build-aux/test-darwin-abi.py \
+  m4/fixautomake.m4 m4/woe32-dll.m4 m4/whp-darwin-abi.m4 \
   m4/libtool.m4
 
 # Additional dependencies for configure, due to the use of autoconf --trace.

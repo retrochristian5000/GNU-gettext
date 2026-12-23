@@ -76,6 +76,7 @@ AM_CONDITIONAL([BUILD_D], [test $BUILDD = yes])
 
 dnl Check for host type.
 AC_CANONICAL_HOST
+gt_DARWIN_ABI
 
 dnl Checks for compiler output filename suffixes.
 AC_OBJEXT
