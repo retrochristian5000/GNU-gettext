@@ -1,5 +1,7 @@
 dnl Check the actual compiler ABI, not the architecture reported by uname.
 dnl The GNU canonical Darwin host may be aarch64 even for an arm64e target.
+dnl ptrauth_calls is the ABI feature; __PTRAUTH__ is an intrinsics/header
+dnl capability macro and is not emitted by every Apple compiler revision.
 AC_DEFUN([gt_DARWIN_ABI],
 [
   gt_darwin_arm64e=no
@@ -35,7 +37,7 @@ AC_DEFUN([gt_DARWIN_ABI],
 #ifndef __has_feature
 # define __has_feature(x) 0
 #endif
-#if !defined(__PTRAUTH__) || !__has_feature(ptrauth_calls)
+#if !__has_feature(ptrauth_calls)
 # error arm64e indirect calls require pointer authentication
 #endif
           ]], [[]])], [gt_arm64e_calls=yes], [gt_arm64e_calls=no])
@@ -76,7 +78,7 @@ AC_DEFUN([gt_DARWIN_CXX_ABI],
 #ifndef __has_feature
 # define __has_feature(x) 0
 #endif
-#if !defined(__arm64e__) || !defined(__PTRAUTH__) || !__has_feature(ptrauth_calls)
+#if !defined(__arm64e__) || !__has_feature(ptrauth_calls)
 # error incompatible C++ ABI
 #endif
           ]], [[]])], [gt_cxx_arm64e=yes], [gt_cxx_arm64e=no])

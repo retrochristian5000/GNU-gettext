@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp:
     source = work / "probe.c"
     for i, check in enumerate(checks):
         source.write_text(check + "\nint main(void) { return 0; }\n")
-        for arm, intrinsics, calls in [(0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1)]:
+        for arm, intrinsics, calls in [(0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 0, 1), (1, 1, 1)]:
             flags = ["-D__has_feature(x)=" + str(calls)]
             if arm:
                 flags.append("-D__arm64e__=1")
@@ -30,9 +30,9 @@ with tempfile.TemporaryDirectory() as tmp:
                 flags.append("-D__PTRAUTH__=1")
             cmd = ["cc", "-fsyntax-only", *flags, str(source)]
             ok = subprocess.run(cmd, capture_output=True).returncode == 0
-            assert ok == (bool(arm and intrinsics and calls)
+            assert ok == (bool(arm and calls)
                           if i in (1, 3) else bool(arm)), (i, arm, intrinsics, calls)
-    print("20 C/C++ target and authenticated-call compiler checks passed")
+    print("25 C/C++ target and authenticated-call compiler checks passed")
     if args.configure:
         assert shutil.which("autoconf")
         shutil.copy(macro, work)
@@ -60,6 +60,13 @@ with tempfile.TemporaryDirectory() as tmp:
             assert any(m in result.stdout + result.stderr for m in (message if isinstance(message, tuple) else (message,)))
         configure("", "", True)
         if platform.system() == "Darwin":
+            # Report both features and the compiler identity if the runner's
+            # native Apple compiler cannot provide the authenticated ABI.
+            subprocess.run(["cc", "--version"], check=True)
+            source.write_text(
+                '#if __has_feature(ptrauth_calls)\nWHP_CALLS_YES\n#endif\n'
+                '#ifdef __PTRAUTH__\nWHP_INTRINSICS_YES\n#endif\n')
+            subprocess.run(["cc", "-arch", "arm64e", "-E", "-P", str(source)], check=True)
             configure("-arch arm64e", "", True)
             configure("-arch arm64e", "-arch arm64", False,
                       "C++ compiler target conflicts")
